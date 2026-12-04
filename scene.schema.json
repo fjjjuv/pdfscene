@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pdfspecs.dev/scene.schema.json",
+  "title": "SCENE/1.0 — PDF Scene Graph",
+  "type": "object",
+  "required": ["page", "width", "height", "elements"],
+  "properties": {
+    "page": {"type": "integer", "minimum": 0},
+    "width": {"type": "number", "exclusiveMinimum": 0},
+    "height": {"type": "number", "exclusiveMinimum": 0},
+    "coordinate_space": {"enum": ["y-down", "y-up"],
+                          "default": "y-down"},
+    "body_size": {"type": "number"},
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "bbox"],
+        "properties": {
+          "index": {"type": "integer", "minimum": 0},
+          "bbox": {"$ref": "#/$defs/bbox"}}}},
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "bbox"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^e"},
+          "type": {"enum": ["title", "para", "list_item",
+                            "image", "draw"]},
+          "bbox": {"$ref": "#/$defs/bbox"},
+          "column": {"type": "integer", "minimum": 0},
+          "text": {"type": "string"},
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "text", "bbox"],
+              "properties": {
+                "id": {"type": "string"},
+                "text": {"type": "string"},
+                "bbox": {"$ref": "#/$defs/bbox"},
+                "origin": {"type": "array",
+                           "items": {"type": "number"},
+                           "minItems": 2, "maxItems": 2},
+                "size": {"type": "number"},
+                "font": {"type": "string"},
+                "flags": {"type": "integer"},
+                "color": {"type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"}}}}}}},
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "bbox", "rows"],
+        "properties": {
+          "id": {"type": "string"},
+          "bbox": {"$ref": "#/$defs/bbox"},
+          "rows": {"type": "array",
+                   "items": {"type": "array",
+                             "items": {"type": ["string", "null"]}}},
+          "cells": {"type": "array",
+                    "items": {"type": "array",
+                              "items": {"anyOf": [
+                                {"$ref": "#/$defs/bbox"},
+                                {"type": "null"}]}}}}}},
+    "drawings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "bbox"],
+        "properties": {
+          "id": {"type": "string"},
+          "bbox": {"$ref": "#/$defs/bbox"}}}}
+  },
+  "$defs": {
+    "bbox": {"type": "array", "items": {"type": "number"},
+             "minItems": 4, "maxItems": 4}}
+}
